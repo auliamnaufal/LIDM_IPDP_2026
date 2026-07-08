@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Build artifacts
+dist/
+build/
+coverage/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# WAVEREAD datasets and generated ECG artifacts
+**/data/ecg/raw/*
+**/data/ecg/processed/*
+**/data/ecg/rendered/*
+**/data/ecg/metadata/*
+**/storage/ecg-strips/*
+!**/data/ecg/raw/.gitkeep
+!**/data/ecg/processed/.gitkeep
+!**/data/ecg/rendered/.gitkeep
+!**/data/ecg/metadata/.gitkeep
+!**/storage/ecg-strips/.gitkeep
