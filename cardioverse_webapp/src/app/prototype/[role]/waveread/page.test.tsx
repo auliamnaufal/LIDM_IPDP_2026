@@ -58,9 +58,9 @@ function mockSuccessfulApi() {
     }
     if (url.includes("/attempts") && init?.method === "POST") {
       return jsonResponse({
-        score: 100,
-        is_correct: true,
-        error_tags: [],
+        score: 0,
+        is_correct: false,
+        error_tags: ["rhythm_regular"],
         educational_disclaimer:
           "For educational simulation only. Not for clinical diagnosis.",
       });
@@ -80,42 +80,53 @@ describe("WaveReadPage", () => {
     render(<WaveReadPage />);
 
     expect(
-      await screen.findByRole("img", { name: /source record 00001/i }),
+      await screen.findByRole("img", { name: /rekam sumber 00001/i }),
     ).toHaveAttribute(
       "src",
       "http://localhost:8000/api/waveread/media/ptb-xl_00001_lead_ii_strip.svg",
     );
     expect(
       screen.getByRole("heading", {
-        name: /are consistent p waves visible before each qrs complex/i,
+        name: /apakah gelombang p yang konsisten terlihat sebelum setiap kompleks qrs/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/ptb-xl · record 00001/i)).toBeInTheDocument();
+    expect(screen.getByText(/ptb-xl · rekam 00001/i)).toBeInTheDocument();
     expect(
       screen.getByText(
-        "For educational simulation only. Not for clinical diagnosis.",
+        "Hanya untuk simulasi pendidikan. Bukan untuk diagnosis klinis.",
       ),
     ).toBeInTheDocument();
   });
 
-  it("submits a structured answer and offers the next adaptive case", async () => {
+  it("displays Indonesian answers but submits the original scoring value", async () => {
     const user = userEvent.setup();
     const fetchMock = mockSuccessfulApi();
 
     render(<WaveReadPage />);
 
-    await user.click(await screen.findByRole("radio", { name: "Yes" }));
+    await user.click(await screen.findByRole("radio", { name: "Ya" }));
     await user.click(
-      screen.getByRole("button", { name: /check answer/i }),
+      screen.getByRole("button", { name: /periksa jawaban/i }),
     );
 
-    expect(await screen.findByText(/score: 100/i)).toBeInTheDocument();
+    expect(await screen.findByText(/skor: 0/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/educational explanation: this ecg is labeled as normal/i),
+      screen.getByText(/jawaban belum tepat/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/materi yang perlu ditinjau: regularitas irama/i),
     ).toBeInTheDocument();
 
+    const attemptCall = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        String(input).includes("/attempts") && init?.method === "POST",
+    );
+    expect(
+      JSON.parse(String(attemptCall?.[1]?.body)).answer,
+    ).toEqual({ value: "Yes" });
+
     await user.click(
-      screen.getByRole("button", { name: /next adaptive case/i }),
+      screen.getByRole("button", { name: /kasus adaptif berikutnya/i }),
     );
 
     await waitFor(() => {
@@ -135,14 +146,14 @@ describe("WaveReadPage", () => {
     render(<WaveReadPage />);
 
     expect(
-      await screen.findByText(/unable to load waveread case/i),
+      await screen.findByText(/tidak dapat memuat kasus waveread/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /try again/i }),
+      screen.getByRole("button", { name: /coba lagi/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "For educational simulation only. Not for clinical diagnosis.",
+        "Hanya untuk simulasi pendidikan. Bukan untuk diagnosis klinis.",
       ),
     ).toBeInTheDocument();
   });

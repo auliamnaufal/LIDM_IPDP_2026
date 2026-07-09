@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { translateWavereadText } from "@/lib/waveread-i18n";
 import type { WavereadQuestion } from "@/lib/waveread-api";
 
 type WavereadQuestionFormProps = {
@@ -24,7 +25,9 @@ export function WavereadQuestionForm({ question, disabled, onSubmit }: WavereadQ
     >
       <fieldset disabled={disabled || !question} className="space-y-2 disabled:opacity-60">
         <h2 className="text-sm font-semibold leading-5 text-[#0d2b5c]">
-          {question?.prompt ?? "Load an adaptive case to show the structured question."}
+          {question
+            ? translateWavereadText(question.prompt)
+            : "Muat kasus adaptif untuk menampilkan pertanyaan terstruktur."}
         </h2>
         {(question?.options ?? ["Awaiting case"]).map((option) => (
           <label
@@ -43,7 +46,7 @@ export function WavereadQuestionForm({ question, disabled, onSubmit }: WavereadQ
               onChange={(event) => setValue(event.target.value)}
               className="h-4 w-4 accent-[#1b6bad]"
             />
-            {option}
+            {translateWavereadText(option)}
           </label>
         ))}
       </fieldset>
@@ -52,7 +55,7 @@ export function WavereadQuestionForm({ question, disabled, onSubmit }: WavereadQ
         disabled={disabled || !question || !value}
         className="w-full rounded-2xl bg-[#0d2b5c] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-[#9baabd]"
       >
-        {disabled ? "Checking answer…" : "Check answer"}
+        {disabled ? "Memeriksa jawaban…" : "Periksa jawaban"}
       </button>
     </form>
   );

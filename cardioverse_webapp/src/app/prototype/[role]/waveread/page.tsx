@@ -8,10 +8,13 @@ import { WavereadFeedback } from "@/components/waveread/waveread-feedback";
 import { WavereadProgress } from "@/components/waveread/waveread-progress";
 import { WavereadQuestionForm } from "@/components/waveread/waveread-question-form";
 import {
+  translateWavereadText,
+  WAVEREAD_DISCLAIMER_ID,
+} from "@/lib/waveread-i18n";
+import {
   fetchNextWavereadCase,
   fetchWavereadProgress,
   submitWavereadAttempt,
-  WAVEREAD_DISCLAIMER,
   type WavereadAttemptResult,
   type WavereadNextCase,
   type WavereadProgress as Progress,
@@ -45,7 +48,7 @@ export default function WaveReadPage() {
       setNextCase(null);
       setStatus("error");
       setMessage(
-        "Unable to load WAVEREAD case. Start the WAVEREAD API and try again.",
+        "Tidak dapat memuat kasus WAVEREAD. Jalankan API WAVEREAD lalu coba lagi.",
       );
     }
   }
@@ -74,11 +77,11 @@ export default function WaveReadPage() {
       try {
         setProgress(await fetchWavereadProgress(userId));
       } catch {
-        setMessage("Answer saved. Progress will refresh with the next case.");
+        setMessage("Jawaban tersimpan. Progres akan diperbarui pada kasus berikutnya.");
       }
     } catch {
       setStatus("ready");
-      setMessage("Unable to score this answer. Your selection is still available.");
+      setMessage("Jawaban belum dapat dinilai. Pilihan Anda tetap tersimpan.");
     }
   }
 
@@ -90,19 +93,19 @@ export default function WaveReadPage() {
     <MobileAppShell active="waveread">
       <section className="space-y-4 px-4 py-5 pb-6">
         <div>
-          <Eyebrow>WAVEREAD · Adaptive drill</Eyebrow>
+          <Eyebrow>WAVEREAD · Latihan adaptif</Eyebrow>
           <h1 className="mt-1 font-serif text-lg font-semibold leading-6 text-[#0d2b5c]">
             Interpretasi EKG berbasis data
           </h1>
           <p className="mt-2 text-xs leading-5 text-[#5c7299]">
-            {WAVEREAD_DISCLAIMER}
+            {WAVEREAD_DISCLAIMER_ID}
           </p>
         </div>
 
         {status === "loading" ? (
           <Card className="p-5">
             <p className="text-sm font-medium text-[#0d2b5c]">
-              Loading the next adaptive ECG case…
+              Memuat kasus EKG adaptif berikutnya…
             </p>
           </Card>
         ) : null}
@@ -115,7 +118,7 @@ export default function WaveReadPage() {
               onClick={() => void loadCase()}
               className="mt-4 rounded-2xl bg-[#0d2b5c] px-5 py-2.5 text-xs font-semibold text-white"
             >
-              Try again
+              Coba lagi
             </button>
           </Card>
         ) : null}
@@ -126,18 +129,18 @@ export default function WaveReadPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <Eyebrow>
-                    {caseItem.source_dataset} · Record {caseItem.source_record_id}
+                    {caseItem.source_dataset} · Rekam {caseItem.source_record_id}
                   </Eyebrow>
-                  <p className="mt-1.5 text-sm font-semibold capitalize text-[#0d2b5c]">
-                    {caseItem.primary_label.replaceAll("_", " ")}
+                  <p className="mt-1.5 text-sm font-semibold text-[#0d2b5c]">
+                    {translateWavereadText(caseItem.primary_label)}
                   </p>
                 </div>
                 <span className="rounded-full bg-[#edf7ff] px-3 py-1 text-[10px] font-semibold text-[#1b6bad]">
-                  Difficulty {caseItem.difficulty_level ?? "estimated"}
+                  Tingkat {caseItem.difficulty_level ?? "perkiraan"}
                 </span>
               </div>
               <p className="mt-2 text-xs leading-5 text-[#5c7299]">
-                Source annotation: {caseItem.is_expert_validated ? "expert validated" : "dataset label"}
+                Anotasi sumber: {caseItem.is_expert_validated ? "divalidasi ahli" : "label dataset"}
               </p>
             </section>
 
@@ -147,7 +150,7 @@ export default function WaveReadPage() {
             </section>
 
             <Card className="p-4">
-              <Eyebrow>{question.question_type.replaceAll("_", " ")}</Eyebrow>
+              <Eyebrow>{translateWavereadText(question.question_type)}</Eyebrow>
               <WavereadQuestionForm
                 key={question.id}
                 question={question}
@@ -167,7 +170,7 @@ export default function WaveReadPage() {
                   onClick={() => void loadCase()}
                   className="w-full rounded-2xl bg-[#0d2b5c] px-5 py-3 text-sm font-semibold text-white"
                 >
-                  Next adaptive case
+                  Kasus adaptif berikutnya
                 </button>
               </>
             ) : null}
