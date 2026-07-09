@@ -21,6 +21,8 @@ def select_next_case(
     cutoff = datetime.now(timezone.utc) - timedelta(days=7)
     for attempt in recent_attempts:
         created_at = attempt.get("created_at")
+        if created_at is not None and created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
         if created_at is None or created_at >= cutoff:
             recent_error_tags.update(attempt.get("error_tags", []))
 

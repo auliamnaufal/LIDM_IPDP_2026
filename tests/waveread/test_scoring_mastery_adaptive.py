@@ -49,3 +49,24 @@ def test_adaptive_prefers_weak_skill_and_avoids_recent_case():
     selected = select_next_case(cases, mastery, recent_attempts, target_difficulty=3)
 
     assert selected["id"] == 3
+
+
+def test_adaptive_accepts_sqlite_naive_attempt_timestamps():
+    cases = [
+        {"id": 1, "difficulty_level": 1, "skill_tags": ["rhythm_regular"], "primary_label": "normal_ecg"},
+        {"id": 2, "difficulty_level": 2, "skill_tags": ["rhythm_regular"], "primary_label": "sinus_bradycardia"},
+    ]
+    recent_attempts = [{
+        "case_id": 1,
+        "error_tags": ["rhythm_regular"],
+        "created_at": datetime.now() - timedelta(minutes=5),
+    }]
+
+    selected = select_next_case(
+        cases,
+        {"rhythm_regular": 0.43},
+        recent_attempts,
+        target_difficulty=1,
+    )
+
+    assert selected["id"] == 2
