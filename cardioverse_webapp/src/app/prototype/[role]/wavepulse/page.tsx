@@ -64,26 +64,65 @@ export default function WavePulsePage() {
 }
 
 function Guide() {
+  const [openStep, setOpenStep] = useState<number | null>(null);
+
   return (
     <section className="space-y-2.5 px-4 pb-6">
       <div className="rounded-2xl border border-[#f1c8cb] bg-[#c11828]/[0.03] px-4 py-3">
-        <p className="text-xs font-semibold text-[#c11828]">⚡ Algoritma BLS Dewasa</p>
-        <p className="mt-0.5 text-xs text-[#5c7299]">American Heart Association 2020</p>
+        <p className="text-xs font-semibold text-[#c11828]">⚡ Panduan BHD dan CPR Dewasa</p>
+        <p className="mt-0.5 text-xs leading-4 text-[#5c7299]">
+          Disusun berdasarkan dokumen “Langkah Mudah Bantuan Hidup Dasar dan Resusitasi Jantung Paru”.
+        </p>
       </div>
-      {cprSteps.map((step, index) => (
-        <button
-          key={step.title}
-          type="button"
-          className="flex h-[60px] w-full items-center gap-3 rounded-2xl border border-[rgba(13,43,92,0.1)] bg-white px-4 text-left"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#0d2b5c]/[0.06]">{step.emoji}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-bold text-[#0d2b5c]">{index + 1}. {step.title}</span>
-            <span className="block truncate text-[10px] font-medium text-[#5c7299]">{step.desc}</span>
-          </span>
-          <span className="text-[#5c7299]">⌄</span>
-        </button>
-      ))}
+      {cprSteps.map((step, index) => {
+        const isOpen = openStep === index;
+        const detailId = `cpr-step-${index}-details`;
+
+        return (
+          <article
+            key={step.title}
+            className={`overflow-hidden rounded-2xl border bg-white transition-colors ${
+              isOpen ? "border-[#8cb8dc]" : "border-[rgba(13,43,92,0.1)]"
+            }`}
+          >
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={detailId}
+              onClick={() => setOpenStep(isOpen ? null : index)}
+              className="flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#0d2b5c]/[0.06]">
+                {step.emoji}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-bold text-[#0d2b5c]">{index + 1}. {step.title}</span>
+                <span className="mt-0.5 block text-[10px] font-medium leading-4 text-[#5c7299]">{step.desc}</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className={`text-[#5c7299] transition-transform ${isOpen ? "rotate-180" : ""}`}
+              >
+                ⌄
+              </span>
+            </button>
+            {isOpen ? (
+              <div id={detailId} role="region" className="border-t border-[#e3ebf2] bg-[#f7fafc] px-4 py-3">
+                <ul className="space-y-2 pl-4 text-[11px] leading-[1.55] text-[#405777]">
+                  {step.details.map((detail) => (
+                    <li key={detail} className="list-disc pl-1 marker:text-[#1b6bad]">
+                      {detail}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </article>
+        );
+      })}
+      <p className="px-2 pt-1 text-center text-[9px] leading-4 text-[#6c7f9d]">
+        Untuk simulasi edukasi saja. Bukan pengganti pelatihan CPR tersertifikasi atau arahan tenaga kesehatan.
+      </p>
     </section>
   );
 }
@@ -263,6 +302,14 @@ function Protocol() {
           <p className="font-serif text-xl font-bold text-[#0d2b5c]">{isCompress ? "RJP" : "Nafas"}</p>
         </div>
       </div>
+      {cycles > 0 && cycles % 5 === 0 ? (
+        <div role="status" className="mt-4 rounded-2xl border border-[#e8c77a] bg-[#fff8e6] px-4 py-3 text-center">
+          <p className="text-xs font-bold text-[#8a5a00]">5 siklus selesai</p>
+          <p className="mt-0.5 text-[10px] leading-4 text-[#72551b]">
+            Evaluasi kembali korban. Jika belum ada tanda sirkulasi, segera lanjutkan CPR.
+          </p>
+        </div>
+      ) : null}
       <button
         type="button"
         onPointerDown={handlePress}

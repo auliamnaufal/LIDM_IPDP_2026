@@ -9,8 +9,49 @@ describe("WavePulsePage", () => {
 
     expect(screen.getAllByText(/wavepulse/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/modul pembelajaran cpr/i)).toBeInTheDocument();
-    expect(screen.getByText(/algoritma bls dewasa/i)).toBeInTheDocument();
+    expect(screen.getByText(/panduan bhd dan cpr dewasa/i)).toBeInTheDocument();
     expect(screen.getByText(/pastikan keamanan lokasi/i)).toBeInTheDocument();
+  });
+
+  it("opens one PDF-aligned guide detail at a time", async () => {
+    const user = userEvent.setup();
+    render(<WavePulsePage />);
+
+    const safety = screen.getByRole("button", { name: /pastikan keamanan lokasi/i });
+    const response = screen.getByRole("button", { name: /cek respons dan pernapasan/i });
+
+    expect(safety).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(/permukaan yang rata/i)).not.toBeInTheDocument();
+
+    await user.click(safety);
+    expect(safety).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/permukaan yang rata/i)).toBeInTheDocument();
+
+    await user.click(response);
+    expect(safety).toHaveAttribute("aria-expanded", "false");
+    expect(response).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/gasping/i)).toBeInTheDocument();
+  });
+
+  it("includes compression, reassessment, stopping, and AED guidance from the supplied PDF", async () => {
+    const user = userEvent.setup();
+    render(<WavePulsePage />);
+
+    await user.click(screen.getByRole("button", { name: /kualitas kompresi/i }));
+    expect(screen.getByText(/100–120 kali per menit/i)).toBeInTheDocument();
+    expect(screen.getByText(/targetkan kedalaman 5–6 cm/i)).toBeInTheDocument();
+    expect(screen.getByText(/relaksasi dada secara sempurna/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /evaluasi setelah 5 siklus/i }));
+    expect(screen.getByText(/posisi pemulihan/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /kapan CPR dihentikan/i }));
+    expect(screen.getByText(/tenaga kesehatan mengambil alih/i)).toBeInTheDocument();
+    expect(screen.getByText(/penolong kelelahan/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /gunakan AED/i }));
+    expect(screen.getByText(/tidak ada yang menyentuh korban/i)).toBeInTheDocument();
+    expect(screen.getByText(/ikuti instruksi shock/i)).toBeInTheDocument();
   });
 
   it("switches to rhythm trainer and protocol states", async () => {
