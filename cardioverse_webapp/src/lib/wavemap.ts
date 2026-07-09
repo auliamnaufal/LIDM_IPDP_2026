@@ -1,8 +1,11 @@
-import { wavemapTargets } from "@/content/wavemap";
+import {
+  type WavemapPoint,
+  wavemapTargets
+} from "@/content/wavemap";
 
 export type LeadPlacementAttempt = {
   leadId: keyof typeof wavemapTargets;
-  point: { x: number; y: number };
+  point: WavemapPoint;
 };
 
 export type LeadPlacementResult = {
@@ -26,5 +29,16 @@ export function validateLeadPlacement(
     correct,
     distance,
     hint: correct ? target.success : target.hint
+  };
+}
+
+export function mapPointerToViewBox(
+  pointer: { clientX: number; clientY: number },
+  bounds: Pick<DOMRect, "left" | "top" | "width" | "height">,
+  viewBox: { width: number; height: number }
+): WavemapPoint {
+  return {
+    x: ((pointer.clientX - bounds.left) / bounds.width) * viewBox.width,
+    y: ((pointer.clientY - bounds.top) / bounds.height) * viewBox.height
   };
 }
