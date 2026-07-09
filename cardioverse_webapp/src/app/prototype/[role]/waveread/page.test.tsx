@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
 import WaveReadPage from "./page";
@@ -21,15 +21,44 @@ const nextCaseResponse = {
     },
     is_expert_validated: true,
   },
-  question: {
-    id: 10,
-    case_id: 1,
-    question_type: "p_wave_question",
-    prompt: "Are consistent P waves visible before each QRS complex?",
-    options: ["Yes", "No", "Unclear"],
-    skill_tags: ["p_wave_identification"],
-    difficulty_level: 1,
-  },
+  questions: [
+    {
+      id: 10,
+      case_id: 1,
+      question_type: "lead_identification_question",
+      prompt: "Which lead is displayed in this strip?",
+      options: ["Lead I", "Lead II", "Lead V1", "Lead V6"],
+      skill_tags: ["lead_identification"],
+      difficulty_level: 1,
+    },
+    {
+      id: 11,
+      case_id: 1,
+      question_type: "paper_speed_question",
+      prompt: "What paper speed is used for this rendered strip?",
+      options: ["12.5 mm/s", "25 mm/s", "50 mm/s", "Unclear"],
+      skill_tags: ["paper_speed"],
+      difficulty_level: 1,
+    },
+    {
+      id: 12,
+      case_id: 1,
+      question_type: "gain_calibration_question",
+      prompt: "What gain is used for this rendered strip?",
+      options: ["5 mm/mV", "10 mm/mV", "20 mm/mV", "Unclear"],
+      skill_tags: ["gain_calibration"],
+      difficulty_level: 1,
+    },
+    {
+      id: 13,
+      case_id: 1,
+      question_type: "final_interpretation_question",
+      prompt: "Which source-label educational category best matches this case?",
+      options: ["normal_ecg", "conduction_disturbance"],
+      skill_tags: ["final_interpretation"],
+      difficulty_level: 1,
+    },
+  ],
   selection_mode: "adaptive",
 };
 
@@ -60,7 +89,7 @@ function mockSuccessfulApi() {
       return jsonResponse({
         score: 0,
         is_correct: false,
-        error_tags: ["rhythm_regular"],
+        error_tags: ["lead_identification"],
         educational_disclaimer:
           "For educational simulation only. Not for clinical diagnosis.",
       });
@@ -87,9 +116,10 @@ describe("WaveReadPage", () => {
     );
     expect(
       screen.getByRole("heading", {
-        name: /apakah gelombang p yang konsisten terlihat sebelum setiap kompleks qrs/i,
+        name: /lead mana yang ditampilkan pada strip ini/i,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/soal 1 dari 4/i)).toBeInTheDocument();
     expect(screen.getByText(/ptb-xl · rekam 00001/i)).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -98,13 +128,14 @@ describe("WaveReadPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("displays Indonesian answers but submits the original scoring value", async () => {
+  it("keeps the same strip while advancing through the question sequence", async () => {
     const user = userEvent.setup();
     const fetchMock = mockSuccessfulApi();
 
     render(<WaveReadPage />);
 
-    await user.click(await screen.findByRole("radio", { name: "Ya" }));
+    const strip = await screen.findByRole("img", { name: /rekam sumber 00001/i });
+    await user.click(screen.getByRole("radio", { name: "Lead II" }));
     await user.click(
       screen.getByRole("button", { name: /periksa jawaban/i }),
     );
@@ -114,7 +145,7 @@ describe("WaveReadPage", () => {
       screen.getByText(/jawaban belum tepat/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/materi yang perlu ditinjau: regularitas irama/i),
+      screen.getByText(/materi yang perlu ditinjau: identifikasi lead/i),
     ).toBeInTheDocument();
 
     const attemptCall = fetchMock.mock.calls.find(
@@ -123,19 +154,26 @@ describe("WaveReadPage", () => {
     );
     expect(
       JSON.parse(String(attemptCall?.[1]?.body)).answer,
-    ).toEqual({ value: "Yes" });
+    ).toEqual({ value: "Lead II" });
 
     await user.click(
-      screen.getByRole("button", { name: /kasus adaptif berikutnya/i }),
+      screen.getByRole("button", { name: /lanjut ke soal berikutnya/i }),
     );
 
-    await waitFor(() => {
-      expect(
-        fetchMock.mock.calls.filter(([input]) =>
-          String(input).includes("/next-case"),
-        ),
-      ).toHaveLength(2);
-    });
+    expect(screen.getByText(/soal 2 dari 4/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /berapa kecepatan kertas yang digunakan/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: /rekam sumber 00001/i }),
+    ).toBe(strip);
+    expect(
+      fetchMock.mock.calls.filter(([input]) =>
+        String(input).includes("/next-case"),
+      ),
+    ).toHaveLength(1);
   });
 
   it("keeps the safety notice and retry action visible when the API fails", async () => {

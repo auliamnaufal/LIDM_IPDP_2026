@@ -48,6 +48,14 @@ Run sample ingestion:
 python3 -m waveread.ingest_ptbxl --sample-size 200
 ```
 
+Refresh only the question bank after changing question rules:
+
+```bash
+python3 -m waveread.refresh_questions --sample-size 200
+```
+
+The refresh command reads local PTB-XL CSV metadata, replaces stale questions, and creates 4–6 eligible questions per existing case without loading waveform arrays or rendering SVG files.
+
 Configuration:
 
 - `WAVEREAD_DATA_DIR`
@@ -145,6 +153,8 @@ Endpoints:
 - `GET /api/waveread/progress/me?user_id=`
 - `GET /api/waveread/instructor/overview`
 - `GET /api/waveread/instructor/students/{user_id}`
+
+`GET /api/waveread/next-case` returns one case and a `questions` array containing 4–6 ordered questions. The same strip remains active while the frontend submits each question separately.
 
 Attempt body:
 

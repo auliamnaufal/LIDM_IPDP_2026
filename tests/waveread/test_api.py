@@ -48,6 +48,16 @@ def seed_case(database_url: str) -> None:
             skill_tags_json='["p_wave_identification"]',
             difficulty_level=1,
         ))
+        session.add(WavereadQuestion(
+            case_id=case.id,
+            question_type="final_interpretation_question",
+            prompt="Which source-label educational category best matches this case?",
+            correct_answer_json='{"value": "normal_ecg"}',
+            options_json='["normal_ecg", "conduction_disturbance"]',
+            rubric_json='{"error_tags": ["final_interpretation"]}',
+            skill_tags_json='["final_interpretation"]',
+            difficulty_level=1,
+        ))
 
 
 def test_api_lists_cases_returns_next_case_and_scores_attempt(tmp_path):
@@ -61,12 +71,15 @@ def test_api_lists_cases_returns_next_case_and_scores_attempt(tmp_path):
 
     next_case = client.get("/api/waveread/next-case", params={"user_id": "student-1"}).json()
     assert next_case["case"]["id"] == cases["items"][0]["id"]
-    assert next_case["question"]["question_type"] == "p_wave_question"
+    assert [question["question_type"] for question in next_case["questions"]] == [
+        "p_wave_question",
+        "final_interpretation_question",
+    ]
 
     scored = client.post("/api/waveread/attempts", json={
         "user_id": "student-1",
         "case_id": next_case["case"]["id"],
-        "question_id": next_case["question"]["id"],
+        "question_id": next_case["questions"][0]["id"],
         "answer": {"value": "No"},
         "response_time_seconds": 42,
     }).json()

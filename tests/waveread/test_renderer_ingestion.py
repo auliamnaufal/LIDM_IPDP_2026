@@ -7,8 +7,8 @@ import numpy as np
 
 from waveread.config import WavereadSettings
 from waveread.database import create_schema, session_scope
-from waveread.models import EcgCase
-from waveread.services.ingestion import ingest_ptbxl
+from waveread.models import EcgCase, WavereadQuestion
+from waveread.services.ingestion import ingest_ptbxl, refresh_question_bank
 from waveread.services.renderer import render_case_views
 
 
@@ -49,15 +49,29 @@ def test_ingestion_is_idempotent_and_preserves_source_metadata(tmp_path):
         writer.writerow({
             "ecg_id": "1",
             "filename_lr": "records100/00000/00001_lr",
-            "scp_codes": "{'NORM': 100.0}",
+            "scp_codes": "{'NORM': 100.0, 'SR': 100.0}",
             "age": "52",
             "sex": "0",
         })
 
     with (raw_dir / "scp_statements.csv").open("w", newline="") as csvfile:
-        writer = csv.DictWriter(csvfile, fieldnames=["Unnamed: 0", "description", "diagnostic_class"])
+        writer = csv.DictWriter(
+            csvfile,
+            fieldnames=["Unnamed: 0", "description", "diagnostic_class", "rhythm"],
+        )
         writer.writeheader()
-        writer.writerow({"Unnamed: 0": "NORM", "description": "Normal ECG", "diagnostic_class": "NORM"})
+        writer.writerow({
+            "Unnamed: 0": "NORM",
+            "description": "Normal ECG",
+            "diagnostic_class": "NORM",
+            "rhythm": "",
+        })
+        writer.writerow({
+            "Unnamed: 0": "SR",
+            "description": "sinus rhythm",
+            "diagnostic_class": "",
+            "rhythm": "1",
+        })
 
     def fake_reader(_record_path):
         return np.zeros((100, 12), dtype=float), {
@@ -88,7 +102,20 @@ def test_ingestion_is_idempotent_and_preserves_source_metadata(tmp_path):
         assert cases[0].source_record_id == "00001"
         assert cases[0].primary_label == "normal_ecg"
         assert json.loads(cases[0].skill_tags_json) == ["rate_calculation", "rhythm_regular", "p_wave_identification", "pr_interval", "qrs_width", "final_interpretation"]
+        question_types = {
+            question.question_type
+            for question in session.query(WavereadQuestion).filter(
+                WavereadQuestion.case_id == cases[0].id,
+            )
+        }
+        assert len(question_types) == 6
+        assert "rhythm_annotation_question" in question_types
 
     metadata = json.loads((metadata_dir / "ptb-xl_00001.json").read_text())
     assert metadata["educational_disclaimer"] == "For educational simulation only. Not for clinical diagnosis."
-    assert ast.literal_eval("{'NORM': 100.0}")["NORM"] == 100.0
+    assert ast.literal_eval("{'NORM': 100.0, 'SR': 100.0}")["NORM"] == 100.0
+
+    refresh = refresh_question_bank(settings=settings, sample_size=1)
+
+    assert refresh.updated_cases == 1
+    assert refresh.question_count == 6

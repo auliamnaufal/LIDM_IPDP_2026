@@ -18,10 +18,12 @@ npm install
 
 ```bash
 python3 -m waveread.ingest_ptbxl --sample-size 200
+python3 -m waveread.refresh_questions --sample-size 200
 uvicorn waveread.app:app --reload
 ```
 
 Set `WAVEREAD_DATA_DIR` to a local PTB-XL folder containing `ptbxl_database.csv` and WFDB records. Dataset download is opt-in with `WAVEREAD_ENABLE_DOWNLOAD=true` or `--enable-download`.
+Use `refresh_questions` after question-bank changes; it updates 4–6 questions per existing case without rerendering ECG strips.
 
 ## Run frontend
 

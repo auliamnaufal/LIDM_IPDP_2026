@@ -28,10 +28,12 @@ Jalankan dari root repository:
 ```bash
 python3 -m pip install -r requirements.txt
 python3 -m waveread.ingest_ptbxl --sample-size 200
+python3 -m waveread.refresh_questions --sample-size 200
 uvicorn waveread.app:app --reload
 ```
 
 Letakkan PTB-XL di `data/ecg/raw/` atau set `WAVEREAD_DATA_DIR`. Detail ada di `docs/WAVEREAD.md`.
+Perintah `refresh_questions` memperbarui rangkaian 4–6 soal dari metadata lokal tanpa merender ulang strip.
 
 ## Versi redesign
 

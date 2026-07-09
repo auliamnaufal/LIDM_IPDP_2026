@@ -145,10 +145,22 @@ def create_router(database_url: str) -> APIRouter:
                 target_difficulty=difficulty,
             )
             selected = session.get(EcgCase, selected_dict["id"])
-        question = selected.questions[0] if selected.questions else None
-        if question is None:
+        questions = sorted(
+            selected.questions,
+            key=lambda question: (
+                question.question_type == "final_interpretation_question",
+                sum(mastery.get(skill, 0.5) for skill in _json_list(question.skill_tags_json))
+                / max(len(_json_list(question.skill_tags_json)), 1),
+                question.id,
+            ),
+        )[:6]
+        if not questions:
             raise HTTPException(status_code=404, detail="No WAVEREAD question available for this case. Run ingestion again.")
-        return NextCaseResponse(case=case_response(selected), question=question_response(question), selection_mode=mode)
+        return NextCaseResponse(
+            case=case_response(selected),
+            questions=[question_response(question) for question in questions],
+            selection_mode=mode,
+        )
 
     @router.post("/attempts", response_model=AttemptResult)
     def create_attempt(payload: AttemptCreate, session: Session = Depends(get_session)):

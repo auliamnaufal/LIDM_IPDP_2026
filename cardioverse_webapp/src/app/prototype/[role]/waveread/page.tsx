@@ -28,6 +28,8 @@ export default function WaveReadPage() {
   const [nextCase, setNextCase] = useState<WavereadNextCase | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<WavereadAttemptResult | null>(null);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [sequenceResults, setSequenceResults] = useState<WavereadAttemptResult[]>([]);
   const [status, setStatus] = useState<PageStatus>("loading");
   const [message, setMessage] = useState("");
 
@@ -35,6 +37,8 @@ export default function WaveReadPage() {
     setStatus("loading");
     setMessage("");
     setResult(null);
+    setQuestionIndex(0);
+    setSequenceResults([]);
 
     try {
       const [caseData, progressData] = await Promise.all([
@@ -58,7 +62,8 @@ export default function WaveReadPage() {
   }, []);
 
   async function submitAnswer(answer: Record<string, string>) {
-    if (!nextCase) {
+    const question = nextCase?.questions[questionIndex];
+    if (!nextCase || !question) {
       return;
     }
 
@@ -69,10 +74,11 @@ export default function WaveReadPage() {
       const attemptResult = await submitWavereadAttempt({
         userId,
         caseId: nextCase.case.id,
-        questionId: nextCase.question.id,
+        questionId: question.id,
         answer,
       });
       setResult(attemptResult);
+      setSequenceResults((current) => [...current, attemptResult]);
       setStatus("feedback");
       try {
         setProgress(await fetchWavereadProgress(userId));
@@ -86,8 +92,26 @@ export default function WaveReadPage() {
   }
 
   const caseItem = nextCase?.case ?? null;
-  const question = nextCase?.question ?? null;
+  const questions = nextCase?.questions ?? [];
+  const question = questions[questionIndex] ?? null;
+  const isLastQuestion = questionIndex === questions.length - 1;
   const isBusy = status === "loading" || status === "submitting";
+  const missedSkills = Array.from(
+    new Set(sequenceResults.flatMap((item) => item.error_tags)),
+  );
+  const averageScore = sequenceResults.length
+    ? Math.round(
+        sequenceResults.reduce((total, item) => total + item.score, 0)
+        / sequenceResults.length,
+      )
+    : 0;
+
+  function advanceQuestion() {
+    setResult(null);
+    setMessage("");
+    setStatus("ready");
+    setQuestionIndex((current) => current + 1);
+  }
 
   return (
     <MobileAppShell active="waveread">
@@ -150,7 +174,12 @@ export default function WaveReadPage() {
             </section>
 
             <Card className="p-4">
-              <Eyebrow>{translateWavereadText(question.question_type)}</Eyebrow>
+              <div className="flex items-center justify-between gap-3">
+                <Eyebrow>{translateWavereadText(question.question_type)}</Eyebrow>
+                <span className="text-[10px] font-semibold text-[#5c7299]">
+                  Soal {questionIndex + 1} dari {questions.length}
+                </span>
+              </div>
               <WavereadQuestionForm
                 key={question.id}
                 question={question}
@@ -165,12 +194,36 @@ export default function WaveReadPage() {
             {result ? (
               <>
                 <WavereadFeedback result={result} caseItem={caseItem} />
+                {isLastQuestion ? (
+                  <section className="rounded-2xl border border-[rgba(13,43,92,0.1)] bg-white p-4">
+                    <h2 className="font-serif text-base font-semibold text-[#0d2b5c]">
+                      Rangkaian selesai
+                    </h2>
+                    <p className="mt-2 text-sm text-[#5c7299]">
+                      Skor rata-rata: {averageScore}
+                    </p>
+                    <p className="mt-1 text-sm leading-6 text-[#5c7299]">
+                      Materi yang perlu ditinjau:{" "}
+                      {missedSkills.length
+                        ? missedSkills.map(translateWavereadText).join(", ")
+                        : "Tidak ada"}
+                    </p>
+                  </section>
+                ) : null}
                 <button
                   type="button"
-                  onClick={() => void loadCase()}
+                  onClick={() => {
+                    if (isLastQuestion) {
+                      void loadCase();
+                    } else {
+                      advanceQuestion();
+                    }
+                  }}
                   className="w-full rounded-2xl bg-[#0d2b5c] px-5 py-3 text-sm font-semibold text-white"
                 >
-                  Kasus adaptif berikutnya
+                  {isLastQuestion
+                    ? "Kasus adaptif berikutnya"
+                    : "Lanjut ke soal berikutnya"}
                 </button>
               </>
             ) : null}

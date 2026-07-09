@@ -29,7 +29,7 @@ export type WavereadQuestion = {
 
 export type WavereadNextCase = {
   case: WavereadCase;
-  question: WavereadQuestion;
+  questions: WavereadQuestion[];
   selection_mode: string;
 };
 

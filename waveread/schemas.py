@@ -59,6 +59,6 @@ class PaginatedCases(BaseModel):
 
 class NextCaseResponse(BaseModel):
     case: CaseResponse
-    question: QuestionResponse
+    questions: list[QuestionResponse]
     selection_mode: str
     educational_disclaimer: str = EDUCATIONAL_DISCLAIMER
