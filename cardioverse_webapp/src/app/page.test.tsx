@@ -7,6 +7,10 @@ describe("HomePage", () => {
     render(<HomePage />);
 
     expect(screen.getAllByText(/cardioverse/i)[0]).toBeInTheDocument();
+    expect(screen.getAllByAltText(/cardioverse logo/i)[0]).toHaveAttribute(
+      "src",
+      "/brand/cardioverse-logo.png",
+    );
     expect(
       screen.getByText(/platform latihan klinis adaptif/i),
     ).toBeInTheDocument();

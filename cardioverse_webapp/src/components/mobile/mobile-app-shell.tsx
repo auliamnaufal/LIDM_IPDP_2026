@@ -22,17 +22,14 @@ type MobileAppShellProps = {
 };
 
 export function BrandMark({ size = "sm" }: { size?: "sm" | "lg" }) {
-  const dimensions = size === "lg" ? "h-20 w-20 text-3xl" : "h-7 w-7 text-sm";
+  const dimensions = size === "lg" ? "h-24 w-24" : "h-8 w-8";
 
   return (
-    <div
-      className={`${dimensions} flex shrink-0 items-center justify-center rounded-full bg-[conic-gradient(from_140deg,#0d2b5c,#1b6bad,#ffffff,#c11828,#0d2b5c)] p-[3px]`}
-      aria-hidden="true"
-    >
-      <div className="flex h-full w-full items-center justify-center rounded-full bg-white text-[#0d2b5c]">
-        ♥
-      </div>
-    </div>
+    <img
+      src="/brand/cardioverse-logo.png"
+      alt="CARDIOVERSE logo"
+      className={`${dimensions} shrink-0 object-contain`}
+    />
   );
 }
 
