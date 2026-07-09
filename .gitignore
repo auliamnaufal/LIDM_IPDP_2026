@@ -1,5 +1,8 @@
 # Dependencies
 node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
 # Next.js
 .next/
@@ -9,6 +12,10 @@ out/
 dist/
 build/
 coverage/
+*.sqlite3
+*.sqlite
+data/*.sqlite3
+data/*.sqlite
 
 # Environment files
 .env
