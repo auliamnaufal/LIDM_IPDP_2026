@@ -140,9 +140,130 @@ export const cprSteps = [
   }
 ];
 
-export const waveformFeedback = [
-  { type: "good", text: "Posisi tangan sudah benar di tengah sternum." },
-  { type: "good", text: "Laju kompresi sekitar 110 per menit — dalam rentang target 100–120." },
-  { type: "improve", text: "Tingkatkan kedalaman kompresi. Target 5–6 cm." },
-  { type: "improve", text: "Pertahankan lengan tetap lurus saat kompresi." }
-];
+export type WaveformFeedbackEvent = {
+  id: string;
+  scenario: "rjp" | "lifting";
+  severity: "good" | "warning" | "critical";
+  channel: "text" | "audio";
+  title: string;
+  message: string;
+  focusArea: string;
+  timestampSeconds: number;
+};
+
+export type WaveformScenario = {
+  label: string;
+  shortLabel: string;
+  setup: string;
+  frameGuide: string;
+  focusAreas: string[];
+  checklist: string[];
+  events: WaveformFeedbackEvent[];
+};
+
+export const waveformScenarios: Record<"rjp" | "lifting", WaveformScenario> = {
+  rjp: {
+    label: "Teknik RJP",
+    shortLabel: "RJP",
+    setup:
+      "Letakkan ponsel pada tripod atau minta teman memegang kamera dari sisi korban agar bahu, lengan, dan dada terlihat penuh.",
+    frameGuide: "Pastikan area dada, siku, bahu, dan ritme gerakan masuk dalam bingkai.",
+    focusAreas: [
+      "Posisi tangan pada setengah bawah sternum",
+      "Lengan lurus saat kompresi",
+      "Laju kompresi 100–120/menit",
+      "Kedalaman dewasa 5–6 cm",
+      "Recoil dada penuh",
+      "Interupsi minimal"
+    ],
+    checklist: [
+      "Korban berada di permukaan rata.",
+      "Kamera stabil, tidak terlalu dekat.",
+      "Badan penolong terlihat dari bahu sampai pinggang."
+    ],
+    events: [
+      {
+        id: "rjp-rate-good",
+        scenario: "rjp",
+        severity: "good",
+        channel: "text",
+        title: "Laju kompresi stabil",
+        message: "Ritme kompresi berada di rentang latihan 100–120 kali per menit.",
+        focusArea: "Laju kompresi",
+        timestampSeconds: 8
+      },
+      {
+        id: "rjp-arm-warning",
+        scenario: "rjp",
+        severity: "warning",
+        channel: "text",
+        title: "Lengan mulai menekuk",
+        message: "Luruskan siku agar gaya kompresi turun vertikal ke sternum.",
+        focusArea: "Postur lengan",
+        timestampSeconds: 17
+      },
+      {
+        id: "rjp-depth-critical",
+        scenario: "rjp",
+        severity: "critical",
+        channel: "text",
+        title: "Kedalaman perlu dikoreksi",
+        message: "Target latihan untuk dewasa adalah 5–6 cm dengan recoil penuh.",
+        focusArea: "Kedalaman kompresi",
+        timestampSeconds: 26
+      }
+    ]
+  },
+  lifting: {
+    label: "Lifting & Moving",
+    shortLabel: "Lifting",
+    setup:
+      "Letakkan ponsel pada tripod atau minta teman merekam dari diagonal depan agar postur punggung, kaki, dan koordinasi tim terlihat.",
+    frameGuide: "Pastikan seluruh tubuh penolong dan arah perpindahan pasien masuk dalam bingkai.",
+    focusAreas: [
+      "Punggung netral",
+      "Tumpuan kaki stabil",
+      "Beban dekat dengan tubuh",
+      "Komunikasi tim sebelum angkat",
+      "Gerakan serentak",
+      "Hindari memutar badan saat membawa"
+    ],
+    checklist: [
+      "Jalur perpindahan sudah aman.",
+      "Semua anggota tim terlihat kamera.",
+      "Hitungan aba-aba disepakati sebelum gerakan."
+    ],
+    events: [
+      {
+        id: "lifting-stance-good",
+        scenario: "lifting",
+        severity: "good",
+        channel: "text",
+        title: "Tumpuan kaki stabil",
+        message: "Basis kaki cukup lebar sebelum mulai mengangkat.",
+        focusArea: "Stabilitas",
+        timestampSeconds: 6
+      },
+      {
+        id: "lifting-spine-warning",
+        scenario: "lifting",
+        severity: "warning",
+        channel: "text",
+        title: "Punggung netral perlu dijaga",
+        message: "Turunkan badan dengan lutut, bukan membungkukkan punggung.",
+        focusArea: "Postur punggung",
+        timestampSeconds: 14
+      },
+      {
+        id: "lifting-team-critical",
+        scenario: "lifting",
+        severity: "critical",
+        channel: "text",
+        title: "Komunikasi tim belum sinkron",
+        message: "Gunakan hitungan yang jelas sebelum mengangkat atau memindahkan pasien.",
+        focusArea: "Komunikasi tim",
+        timestampSeconds: 22
+      }
+    ]
+  }
+};
