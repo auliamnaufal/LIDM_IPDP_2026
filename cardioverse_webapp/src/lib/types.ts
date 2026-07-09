@@ -1,5 +1,5 @@
 export type UserRole = "mahasiswa" | "instruktur";
-export type ModuleKey = "wavemap" | "waveread";
+export type ModuleKey = "wavemap" | "waveread" | "wavepulse" | "waveform";
 
 export type DemoAccount = {
   email: string;

@@ -14,7 +14,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
   return (
     <form
-      className="rounded-[32px] bg-white p-8 shadow-sm ring-1 ring-slate-100"
+      className="w-full"
       onSubmit={(event) => {
         event.preventDefault();
         const nextState = loginWithDemoAccount(email, password);
@@ -24,30 +24,24 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         onSubmit(email, password);
       }}
     >
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-        Masuk ke CARDIOVERSE
-      </h1>
-      <p className="mt-3 text-sm leading-6 text-slate-600">
-        Masuk menggunakan akun demo untuk melanjutkan pembelajaran atau
-        memantau progres kelas.
-      </p>
-
-      <label className="mt-8 block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-[#0d2b5c]">
         <span>Email</span>
         <input
           aria-label="Email"
-          className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition focus:border-sky-400"
+          placeholder="nama@cardioverse.id"
+          className="mt-2 h-[42px] w-full rounded-2xl border border-[rgba(13,43,92,0.1)] bg-white px-4 text-sm text-[#0d1b35] outline-none placeholder:text-[#0d1b35]/50 focus:border-[#1b6bad]"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
       </label>
 
-      <label className="mt-4 block text-sm font-medium text-slate-700">
-        <span>Kata sandi</span>
+      <label className="mt-4 block text-sm font-medium text-[#0d2b5c]">
+        <span>Kata Sandi</span>
         <input
           aria-label="Kata sandi"
           type="password"
-          className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition focus:border-sky-400"
+          placeholder="••••••••"
+          className="mt-2 h-[42px] w-full rounded-2xl border border-[rgba(13,43,92,0.1)] bg-white px-4 text-sm text-[#0d1b35] outline-none placeholder:text-[#0d1b35]/50 focus:border-[#1b6bad]"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
@@ -62,7 +56,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
       <button
         type="submit"
-        className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-sky-600 px-5 py-3 text-sm font-semibold text-white"
+        className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-2xl bg-[#0d2b5c] text-sm font-semibold text-white"
       >
         Masuk
       </button>

@@ -9,7 +9,9 @@ const defaultState: DemoState = {
   viewedOnboarding: [],
   moduleProgress: {
     wavemap: { completed: 0, score: 0, weakTopics: [] },
-    waveread: { completed: 0, score: 0, weakTopics: [] }
+    waveread: { completed: 0, score: 0, weakTopics: [] },
+    wavepulse: { completed: 0, score: 0, weakTopics: [] },
+    waveform: { completed: 0, score: 0, weakTopics: [] }
   },
   recentActivity: []
 };

@@ -1,61 +1,181 @@
 "use client";
 
-import { useState } from "react";
-import { AppShell } from "@/components/layout/app-shell";
-import { wavereadCases } from "@/content/waveread";
-import { getNextCase } from "@/lib/adaptive";
-import { markOnboardingSeen, recordModuleAttempt } from "@/lib/demo-state";
-import { CaseAnalysisForm } from "@/components/waveread/case-analysis-form";
-import { CaseFeedback } from "@/components/waveread/case-feedback";
-import { EcgStripSvg } from "@/components/waveread/ecg-strip-svg";
+import { useEffect, useState } from "react";
+import { MobileAppShell } from "@/components/mobile/mobile-app-shell";
+import { Card, Eyebrow } from "@/components/mobile/ui";
+import { EcgStripViewer } from "@/components/waveread/ecg-strip-viewer";
+import { WavereadFeedback } from "@/components/waveread/waveread-feedback";
+import { WavereadProgress } from "@/components/waveread/waveread-progress";
+import { WavereadQuestionForm } from "@/components/waveread/waveread-question-form";
+import {
+  fetchNextWavereadCase,
+  fetchWavereadProgress,
+  submitWavereadAttempt,
+  WAVEREAD_DISCLAIMER,
+  type WavereadAttemptResult,
+  type WavereadNextCase,
+  type WavereadProgress as Progress,
+} from "@/lib/waveread-api";
+
+const userId = "demo-student";
+
+type PageStatus = "loading" | "ready" | "submitting" | "feedback" | "error";
 
 export default function WaveReadPage() {
-  const [currentCase, setCurrentCase] = useState(wavereadCases[0]);
-  const [feedback, setFeedback] = useState(
-    "Analisis ritme dimulai dari keteraturan, frekuensi, dan morfologi dasar.",
-  );
+  const [nextCase, setNextCase] = useState<WavereadNextCase | null>(null);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [result, setResult] = useState<WavereadAttemptResult | null>(null);
+  const [status, setStatus] = useState<PageStatus>("loading");
+  const [message, setMessage] = useState("");
+
+  async function loadCase() {
+    setStatus("loading");
+    setMessage("");
+    setResult(null);
+
+    try {
+      const [caseData, progressData] = await Promise.all([
+        fetchNextWavereadCase(userId),
+        fetchWavereadProgress(userId),
+      ]);
+      setNextCase(caseData);
+      setProgress(progressData);
+      setStatus("ready");
+    } catch {
+      setNextCase(null);
+      setStatus("error");
+      setMessage(
+        "Unable to load WAVEREAD case. Start the WAVEREAD API and try again.",
+      );
+    }
+  }
+
+  useEffect(() => {
+    void loadCase();
+  }, []);
+
+  async function submitAnswer(answer: Record<string, string>) {
+    if (!nextCase) {
+      return;
+    }
+
+    setStatus("submitting");
+    setMessage("");
+
+    try {
+      const attemptResult = await submitWavereadAttempt({
+        userId,
+        caseId: nextCase.case.id,
+        questionId: nextCase.question.id,
+        answer,
+      });
+      setResult(attemptResult);
+      setStatus("feedback");
+      try {
+        setProgress(await fetchWavereadProgress(userId));
+      } catch {
+        setMessage("Answer saved. Progress will refresh with the next case.");
+      }
+    } catch {
+      setStatus("ready");
+      setMessage("Unable to score this answer. Your selection is still available.");
+    }
+  }
+
+  const caseItem = nextCase?.case ?? null;
+  const question = nextCase?.question ?? null;
+  const isBusy = status === "loading" || status === "submitting";
 
   return (
-    <AppShell
-      title="WAVEREAD"
-      description="Drill interpretasi EKG dengan umpan balik bertahap."
-    >
-      <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <article className="rounded-[32px] bg-white p-6 shadow-sm ring-1 ring-slate-100">
-          <h2 className="text-lg font-semibold text-slate-900">{currentCase.title}</h2>
-          <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
-            Prototipe edukasi untuk pembelajaran interpretasi EKG. Bukan alat diagnosis klinis dan tidak menggantikan penilaian tenaga kesehatan.
+    <MobileAppShell active="waveread">
+      <section className="space-y-4 px-4 py-5 pb-6">
+        <div>
+          <Eyebrow>WAVEREAD · Adaptive drill</Eyebrow>
+          <h1 className="mt-1 font-serif text-lg font-semibold leading-6 text-[#0d2b5c]">
+            Interpretasi EKG berbasis data
+          </h1>
+          <p className="mt-2 text-xs leading-5 text-[#5c7299]">
+            {WAVEREAD_DISCLAIMER}
           </p>
-          <div className="mt-4 rounded-3xl bg-slate-900 p-6 text-slate-50">
-            <p className="text-xs uppercase tracking-[0.3em] text-sky-200">ECG View</p>
-            <EcgStripSvg points={currentCase.stripPoints} />
-          </div>
-        </article>
+        </div>
 
-        <article className="rounded-[32px] bg-white p-6 shadow-sm ring-1 ring-slate-100">
-          <h2 className="text-base font-semibold text-slate-900">Analisis Bertahap</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            Tentukan apakah ritme reguler, nilai lebar QRS, lalu pilih interpretasi akhir.
-          </p>
-          <CaseAnalysisForm />
-          <button
-            type="button"
-            className="mt-6 rounded-full border border-sky-200 bg-sky-50 px-5 py-3 text-sm font-semibold text-sky-900"
-            onClick={() => {
-              const nextCase = getNextCase(currentCase.id, ["qrs-width"]);
-              setFeedback(nextCase.hints[0]);
-              setCurrentCase(nextCase);
-              recordModuleAttempt("waveread", 76, ["qrs-width"]);
-              markOnboardingSeen("waveread");
-            }}
-          >
-            Simulasikan jawaban salah
-          </button>
-          <div className="mt-4">
-            <CaseFeedback text={feedback} />
-          </div>
-        </article>
+        {status === "loading" ? (
+          <Card className="p-5">
+            <p className="text-sm font-medium text-[#0d2b5c]">
+              Loading the next adaptive ECG case…
+            </p>
+          </Card>
+        ) : null}
+
+        {status === "error" ? (
+          <Card className="p-5">
+            <p className="text-sm leading-6 text-[#9f2433]">{message}</p>
+            <button
+              type="button"
+              onClick={() => void loadCase()}
+              className="mt-4 rounded-2xl bg-[#0d2b5c] px-5 py-2.5 text-xs font-semibold text-white"
+            >
+              Try again
+            </button>
+          </Card>
+        ) : null}
+
+        {caseItem && question ? (
+          <>
+            <section className="rounded-2xl border border-[rgba(13,43,92,0.1)] bg-white px-4 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <Eyebrow>
+                    {caseItem.source_dataset} · Record {caseItem.source_record_id}
+                  </Eyebrow>
+                  <p className="mt-1.5 text-sm font-semibold capitalize text-[#0d2b5c]">
+                    {caseItem.primary_label.replaceAll("_", " ")}
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#edf7ff] px-3 py-1 text-[10px] font-semibold text-[#1b6bad]">
+                  Difficulty {caseItem.difficulty_level ?? "estimated"}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-[#5c7299]">
+                Source annotation: {caseItem.is_expert_validated ? "expert validated" : "dataset label"}
+              </p>
+            </section>
+
+            <section>
+              <Eyebrow>Strip EKG — Lead II</Eyebrow>
+              <EcgStripViewer caseItem={caseItem} />
+            </section>
+
+            <Card className="p-4">
+              <Eyebrow>{question.question_type.replaceAll("_", " ")}</Eyebrow>
+              <WavereadQuestionForm
+                key={question.id}
+                question={question}
+                disabled={isBusy || status === "feedback"}
+                onSubmit={(answer) => void submitAnswer(answer)}
+              />
+              {message && status !== "error" ? (
+                <p className="mt-3 text-xs leading-5 text-[#9f2433]">{message}</p>
+              ) : null}
+            </Card>
+
+            {result ? (
+              <>
+                <WavereadFeedback result={result} caseItem={caseItem} />
+                <button
+                  type="button"
+                  onClick={() => void loadCase()}
+                  className="w-full rounded-2xl bg-[#0d2b5c] px-5 py-3 text-sm font-semibold text-white"
+                >
+                  Next adaptive case
+                </button>
+              </>
+            ) : null}
+          </>
+        ) : null}
+
+        <WavereadProgress progress={progress} />
       </section>
-    </AppShell>
+    </MobileAppShell>
   );
 }

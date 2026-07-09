@@ -4,7 +4,7 @@
 
 ```bash
 npm install
-npm run dev
+NEXT_PUBLIC_WAVEREAD_API_BASE=http://localhost:8000 npm run dev
 ```
 
 ## Menjalankan tes
@@ -19,6 +19,19 @@ npm test
 - Modul aktif `WAVEMAP` dan `WAVEREAD`
 - Preview module `WAVEPULSE` dan `WAVEFORM`
 - Penyimpanan progres lokal pada browser
+- Halaman `WAVEREAD` terhubung ke backend FastAPI `/api/waveread/*`
+
+## Backend WAVEREAD
+
+Jalankan dari root repository:
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m waveread.ingest_ptbxl --sample-size 200
+uvicorn waveread.app:app --reload
+```
+
+Letakkan PTB-XL di `data/ecg/raw/` atau set `WAVEREAD_DATA_DIR`. Detail ada di `docs/WAVEREAD.md`.
 
 ## Versi redesign
 
