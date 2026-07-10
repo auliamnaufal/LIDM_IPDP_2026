@@ -69,3 +69,7 @@ Stop services without deleting Postgres data:
 
 - keep the `postgres_data` Docker volume
 - keep the host directories under `data/` and `storage/`
+
+## Verification note
+
+Compose configuration, backend tests, and frontend tests were verified from this repository state. Live container startup and in-container ingestion still require a running Docker daemon on the host before `docker compose up --build -d` and the `docker compose exec backend ...` ingestion commands can be executed.
