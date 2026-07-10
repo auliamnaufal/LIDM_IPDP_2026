@@ -1,5 +1,16 @@
 # CARDIOVERSE Webapp
 
+## Menjalankan dengan Docker
+
+Dari root repository:
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+```
+
+Frontend berjalan di `http://localhost:3000` dan backend di `http://localhost:8000`.
+
 ## Menjalankan proyek
 
 ```bash
@@ -32,7 +43,7 @@ python3 -m waveread.refresh_questions --sample-size 200
 uvicorn waveread.app:app --reload
 ```
 
-Letakkan PTB-XL di `data/ecg/raw/` atau set `WAVEREAD_DATA_DIR`. Detail ada di `docs/WAVEREAD.md`.
+Letakkan PTB-XL di `data/ecg/raw/` atau set `WAVEREAD_DATA_DIR`. Untuk deployment Docker, ikuti `docs/DEPLOYMENT.md`. Detail backend ada di `docs/WAVEREAD.md`.
 Perintah `refresh_questions` memperbarui rangkaian 4–6 soal dari metadata lokal tanpa merender ulang strip.
 
 ## Versi redesign

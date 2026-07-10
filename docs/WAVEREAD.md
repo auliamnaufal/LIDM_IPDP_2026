@@ -26,7 +26,13 @@ Default local paths:
 
 - `data/ecg/raw/`
 - `data/ecg/processed/`
-- `data/ecg/rendered/`
+- `data/ecg/metadata/`
+- `storage/ecg-strips/`
+
+Default local paths for Docker deployment use the same root-level directories via bind mounts:
+
+- `data/ecg/raw/`
+- `data/ecg/processed/`
 - `data/ecg/metadata/`
 - `storage/ecg-strips/`
 
@@ -141,6 +147,13 @@ Start backend:
 
 ```bash
 uvicorn waveread.app:app --reload
+```
+
+For Docker deployment, run ingestion from the backend container:
+
+```bash
+docker compose exec backend python -m waveread.ingest_ptbxl --sample-size 200
+docker compose exec backend python -m waveread.refresh_questions --sample-size 200
 ```
 
 Endpoints:
