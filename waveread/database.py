@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterator
 
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from waveread.models import Base
@@ -17,10 +18,20 @@ def _ensure_sqlite_parent(database_url: str) -> None:
             db_path.parent.mkdir(parents=True, exist_ok=True)
 
 
-def make_engine(database_url: str):
+def _engine_options(database_url: str) -> dict:
+    if database_url.startswith("sqlite"):
+        return {"connect_args": {"check_same_thread": False}}
+    return {"pool_pre_ping": True}
+
+
+@lru_cache(maxsize=None)
+def _cached_engine(database_url: str) -> Engine:
+    return create_engine(database_url, **_engine_options(database_url))
+
+
+def make_engine(database_url: str) -> Engine:
     _ensure_sqlite_parent(database_url)
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    return create_engine(database_url, connect_args=connect_args)
+    return _cached_engine(database_url)
 
 
 def create_schema(database_url: str) -> None:
