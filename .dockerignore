@@ -1,0 +1,11 @@
+.git
+.gitignore
+.pytest_cache
+__pycache__
+*.pyc
+node_modules
+cardioverse_webapp/node_modules
+cardioverse_webapp/.next
+coverage
+dist
+build

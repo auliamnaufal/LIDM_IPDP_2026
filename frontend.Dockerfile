@@ -1,0 +1,34 @@
+FROM node:22-alpine AS deps
+
+WORKDIR /app
+
+COPY cardioverse_webapp/package.json cardioverse_webapp/package-lock.json ./
+RUN npm ci
+
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+ARG NEXT_PUBLIC_WAVEREAD_API_BASE=http://localhost:8000
+ENV NEXT_PUBLIC_WAVEREAD_API_BASE=${NEXT_PUBLIC_WAVEREAD_API_BASE}
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY cardioverse_webapp ./
+RUN npm run build
+
+FROM node:22-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3000
+
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/package-lock.json ./package-lock.json
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/node_modules ./node_modules
+
+EXPOSE 3000
+
+CMD ["npm", "run", "start", "--", "-p", "3000"]

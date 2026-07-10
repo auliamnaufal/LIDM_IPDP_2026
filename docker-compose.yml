@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cardioverse}
+      POSTGRES_USER: ${POSTGRES_USER:-cardioverse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-cardioverse} -d ${POSTGRES_DB:-cardioverse}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      WAVEREAD_DATABASE_URL: ${WAVEREAD_DATABASE_URL:-postgresql+psycopg://cardioverse:change-me@postgres:5432/cardioverse}
+      WAVEREAD_DATA_DIR: /app/data/ecg/raw
+      WAVEREAD_PROCESSED_DIR: /app/data/ecg/processed
+      WAVEREAD_METADATA_DIR: /app/data/ecg/metadata
+      WAVEREAD_RENDER_DIR: /app/storage/ecg-strips
+      WAVEREAD_SAMPLE_SIZE: ${WAVEREAD_SAMPLE_SIZE:-200}
+      WAVEREAD_ALLOWED_ORIGINS: ${WAVEREAD_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/ecg/raw:/app/data/ecg/raw
+      - ./data/ecg/processed:/app/data/ecg/processed
+      - ./data/ecg/metadata:/app/data/ecg/metadata
+      - ./storage/ecg-strips:/app/storage/ecg-strips
+    command: ["uvicorn", "waveread.app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_WAVEREAD_API_BASE: ${NEXT_PUBLIC_WAVEREAD_API_BASE:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_WAVEREAD_API_BASE: ${NEXT_PUBLIC_WAVEREAD_API_BASE:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
