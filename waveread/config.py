@@ -5,6 +5,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+def _database_url_from_env() -> str:
+    return os.getenv("WAVEREAD_DATABASE_URL") or os.getenv(
+        "DATABASE_URL",
+        "sqlite:///data/waveread.sqlite3",
+    )
+
+
 @dataclass(frozen=True)
 class WavereadSettings:
     data_dir: Path = Path("data/ecg/raw")
@@ -35,7 +42,7 @@ class WavereadSettings:
             processed_dir=Path(os.getenv("WAVEREAD_PROCESSED_DIR", "data/ecg/processed")),
             render_dir=Path(os.getenv("WAVEREAD_RENDER_DIR", "storage/ecg-strips")),
             metadata_dir=Path(os.getenv("WAVEREAD_METADATA_DIR", "data/ecg/metadata")),
-            database_url=os.getenv("WAVEREAD_DATABASE_URL", "sqlite:///data/waveread.sqlite3"),
+            database_url=_database_url_from_env(),
             dataset_source=os.getenv("WAVEREAD_DATASET_SOURCE", "ptb-xl"),
             sample_size=int(os.getenv("WAVEREAD_SAMPLE_SIZE", "200")),
             enable_download=os.getenv("WAVEREAD_ENABLE_DOWNLOAD", "false").lower() in {"1", "true", "yes"},
