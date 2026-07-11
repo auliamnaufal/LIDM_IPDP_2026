@@ -253,6 +253,13 @@ Configure API URL:
 NEXT_PUBLIC_WAVEREAD_API_BASE=http://localhost:8000
 ```
 
+For Railway demo deployment, ingest a small sample:
+
+```bash
+python -m waveread.ingest_ptbxl --sample-size 10 --data-dir demo_data/ptbxl-sample
+python -m waveread.refresh_questions --sample-size 10
+```
+
 ## Tests
 
 Backend:

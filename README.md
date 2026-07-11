@@ -17,6 +17,10 @@ docker compose exec backend python -m waveread.refresh_questions --sample-size 2
 
 See `docs/DEPLOYMENT.md` for the full deployment workflow.
 
+## Railway Demo Deployment
+
+For a temporary demo deployment with 10-20 PTB-XL cases, see `docs/RAILWAY.md`.
+
 ## Install dependencies
 
 ```bash

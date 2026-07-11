@@ -1,5 +1,7 @@
 # CARDIOVERSE Deployment Guide
 
+For a temporary Railway-hosted demo deployment, see `docs/RAILWAY.md`.
+
 ## 1. Prepare the environment
 
 ```bash

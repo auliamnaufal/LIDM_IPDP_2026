@@ -11,6 +11,8 @@ docker compose up --build -d
 
 Frontend berjalan di `http://localhost:3000` dan backend di `http://localhost:8000`.
 
+Untuk demo Railway sementara, gunakan `NEXT_PUBLIC_WAVEREAD_API_BASE` yang menunjuk ke URL backend Railway dan ikuti `docs/RAILWAY.md`.
+
 ## Menjalankan proyek
 
 ```bash

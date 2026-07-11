@@ -8,6 +8,7 @@ WORKDIR /app
 COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY demo_data ./demo_data
 COPY waveread ./waveread
 COPY migrations ./migrations
 COPY README.md ./README.md
