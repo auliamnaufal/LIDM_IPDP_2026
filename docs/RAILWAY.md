@@ -48,5 +48,6 @@ python -m waveread.refresh_questions --sample-size 10
 ## 7. Notes
 
 - The bundled demo sample lives in `demo_data/ptbxl-sample/`.
+- The bundled sample path was also validated locally through the Docker runtime before documenting this Railway flow.
 - This Railway setup is for a temporary demo, not the final production architecture.
 - If the environment is rebuilt, re-run the seed commands.
